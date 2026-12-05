@@ -284,7 +284,9 @@ jobs:
       # confines what an allowed call can still reach: no write outside the
       # checkout (the runner's $GITHUB_ENV and the tooling copy among them) and
       # no host but GitHub's API; failIfUnavailable makes a sandbox that cannot
-      # start fail the run, never run it unsandboxed.
+      # start fail the run, never run it unsandboxed. An empty strictKnownMarketplaces
+      # lets no repo-declared marketplace load, so a plugin the PR's base `.claude/settings.json`
+      # enables cannot run its hooks beside the job's tokens.
       - name: Lock the review's permissions
         if: steps.pr-head.outputs.skip != 'true' && steps.preflight.outputs.skip != 'true'
         run: |
@@ -292,6 +294,7 @@ jobs:
           sudo tee /etc/claude-code/managed-settings.json >/dev/null <<'EOF'
           {
             "allowManagedPermissionRulesOnly": true,
+            "strictKnownMarketplaces": [],
             "disableAutoMode": "disable",
             "permissions": {
               "defaultMode": "dontAsk",
