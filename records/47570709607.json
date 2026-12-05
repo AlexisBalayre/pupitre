@@ -1,0 +1,121 @@
+{
+  "schema_version": 8,
+  "timestamp": "2026-12-05T21:25:57.003Z",
+  "repository": "AlexisBalayre/pupitre",
+  "run_id": "47570709607",
+  "run_url": "https://github.com/AlexisBalayre/pupitre/actions/runs/47570709607",
+  "actor": "AlexisBalayre",
+  "commit_sha": "faaae03abb5b65df0b257e1ef00b386d154e0eff",
+  "base_ref": "main",
+  "source": "pr",
+  "pr_number": 462,
+  "action": "review",
+  "reviewers_spawned": [
+    "security",
+    "context",
+    "conventions"
+  ],
+  "reviewers_returned": [
+    "security",
+    "context",
+    "conventions"
+  ],
+  "reviewers_skipped": [
+    "correctness",
+    "maintainability",
+    "docs",
+    "spec",
+    "simplicity",
+    "guards",
+    "workflow-safety"
+  ],
+  "review_mode": "full",
+  "incremental_from_sha": null,
+  "review_depth": "standard",
+  "review_areas": [],
+  "prior_importants": [],
+  "findings": [
+    {
+      "file": ".claude/settings.json",
+      "line": "161-171",
+      "area": "security",
+      "confidence": "medium",
+      "tag": "important",
+      "description": "The plugin marketplace is declared with no `ref`, so `core@claude-code-config` is whatever the external repo's default branch holds when someone installs or updates it. That content runs in every interactive session of this repo and may run in the CI review job after merge, without passing pupitre's PR or CI review.",
+      "body": "**The plugin source isn't pinned, so the code it runs is never reviewed here.**\n\n`extraKnownMarketplaces.claude-code-config.source` names `AlexisBalayre/claude-code-config` without a `ref`. `enabledPlugins` then turns `core` on for anyone who opens Claude Code in this repo. Plugins can ship command hooks, skills, agents and MCP servers, and command hooks run as shell commands outside the Bash sandbox.\n\n**Trigger:** a push to the template repo's default branch. That could be a compromised token, or a later decision to move the template's guards or git hooks into `core`, which are exactly the parts this PR says it is leaving out. The next install or update then runs that content in:\n- the operator console. Per ADR 0070 it is a plain Claude Code window, opened by hand in this repo with no launch flags, so it loads project settings. It also runs `pup merge --pr`.\n- contributors' sessions in `.worktrees/<name>`.\n\nPup workers and the conductor are **not** affected: `launchArgs` passes `--setting-sources user` (ADR 0019, [session-runtime.service.ts#L622-L640](https://github.com/AlexisBalayre/pupitre/blob/faaae03abb5b65df0b257e1ef00b386d154e0eff/src/claude/session-runtime.service.ts#L622-L640)).\n\n**Possible CI exposure (not verified):** `.github/workflows/claude-code-review.yml` restores the base branch's `.claude/` (L187). Its managed settings (L292-336) set no `strictKnownMarketplaces`, and it passes no `--setting-sources`. So after merge, if headless runs install project-declared plugins, every review run would execute this unpinned plugin next to `CLAUDE_CODE_OAUTH_TOKEN` and a write token. The workflow already pins third-party actions to a SHA for this same reason (L104-105). That rule is written for actions, not plugins, but the reasoning carries over.\n\nYour reason for leaving out the guards (\"the template binary reads `project.env` from the committing checkout\") only holds while `core` never ships them. This PR doesn't pin that.\n\n**Suggested fix:**\n- Pin `source` to a commit with a `ref`/`sha` field, if the marketplace schema accepts one, and bump it through PRs here.\n- Add `\"strictKnownMarketplaces\": []` to the CI managed settings so no repo-declared marketplace loads in the review job.\n\nhttps://github.com/AlexisBalayre/pupitre/blob/faaae03abb5b65df0b257e1ef00b386d154e0eff/.claude/settings.json#L161-L171",
+      "suggestion": null
+    },
+    {
+      "file": ".claude/README.md",
+      "line": "186-191",
+      "area": "docs",
+      "confidence": "medium",
+      "tag": "nit",
+      "description": "The README's `settings.json` section still lists only `permissions.allow`, `permissions.deny` and `hooks`. It never mentions the new `extraKnownMarketplaces`/`enabledPlugins` keys, so a contributor reading the layout doc won't learn that `core@claude-code-config` loads from this file. One line naming the plugin and its marketplace would fix it.",
+      "body": null,
+      "suggestion": null
+    }
+  ],
+  "refuted_findings": [
+    {
+      "file": ".claude/settings.json",
+      "line": "14-15",
+      "area": "security",
+      "confidence": "medium",
+      "tag": "important",
+      "description": "A bare `Edit`/`Write` rule matches every call to the tool, while `Edit(*)`/`Write(*)` is a path pattern resolved from the project root. In a contributor's worktree session, the bare rule approves writes outside the worktree without asking, including into the trusted main checkout.",
+      "refutation": "Claude Code treats a rule whose content is just `*` as a whole-tool rule, the same normalisation behind its documented `Bash(*)` == `Bash`. Gitignore-style anchoring only applies to real path patterns. So `Edit(*)` already approved every edit, and the change widens nothing. Nothing in the repo uses `Edit(*)` as a scoped rule, and no regression path can be built. The context reviewer independently judged the two forms equivalent. Medium confidence: these semantics come from knowledge of Claude Code, not from source in the checkout."
+    }
+  ],
+  "process_issues": [
+    {
+      "component": "orchestrator",
+      "description": "The briefs gave the PR's restored-config copies as `.claude-pr/<path without .claude/>`, but the real layout is `.claude-pr/.claude/<path>`. The security reviewer found the right path. The context and conventions reviewers read the base copies in-tree and relied on `gh pr diff`, which is enough for this 3-file config diff."
+    },
+    {
+      "component": "security",
+      "description": "Both security findings depend on Claude Code plugin and permission behaviour that a static CI run can't check: whether headless runs auto-install project plugins, whether `extraKnownMarketplaces` accepts a ref, and how `Edit(*)` is normalised. The external marketplace repo was also unreadable."
+    }
+  ],
+  "duplicates_merged": 0,
+  "comments_posted_actual": 1,
+  "is_error": false,
+  "incomplete_reason": null,
+  "cost_usd": 1.76936655,
+  "duration_ms": 225495,
+  "num_turns": 13,
+  "tokens": {
+    "input": 12,
+    "output": 9564,
+    "cache_read": 240364,
+    "cache_creation": 61358,
+    "total": 311298
+  },
+  "model_usage": [
+    {
+      "model": "claude-opus-5-5",
+      "input": 66,
+      "output": 27833,
+      "cache_read": 682704,
+      "cache_creation": 144359,
+      "cost_usd": 1.5993338000000001
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input": 16,
+      "output": 4941,
+      "cache_read": 116668,
+      "cache_creation": 43302,
+      "cost_usd": 0.1693638
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "input": 2,
+      "output": 128,
+      "cache_read": 0,
+      "cache_creation": 4838,
+      "cost_usd": 0.0006689500000000001
+    }
+  ],
+  "permission_denials": []
+}
