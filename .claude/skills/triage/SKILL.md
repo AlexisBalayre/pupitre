@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Take a GitHub issue from filed to ready to plan, or to rejected: check its type and fields, find duplicates and prior rejections, reproduce a bug, decide whether it needs a design, and propose its slices. Proposes only; never adds ready or design-approved.
+description: "Take a GitHub issue from filed to ready to plan, or to rejected: check its type and fields, find duplicates and prior rejections, reproduce a bug, decide whether it needs a design, and propose its slices. Proposes only; never adds ready or design-approved."
 disable-model-invocation: true
 ---
 
