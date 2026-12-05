@@ -1,0 +1,78 @@
+{
+  "schema_version": 8,
+  "timestamp": "2026-12-05T21:23:59.474Z",
+  "repository": "AlexisBalayre/pupitre",
+  "run_id": "47570689671",
+  "run_url": "https://github.com/AlexisBalayre/pupitre/actions/runs/47570689671",
+  "actor": "AlexisBalayre",
+  "commit_sha": "9adef5cb875d722227d9e3acb496f62b73cb212f",
+  "base_ref": "main",
+  "source": "pr",
+  "pr_number": 461,
+  "action": "review",
+  "reviewers_spawned": [
+    "security",
+    "context",
+    "conventions"
+  ],
+  "reviewers_returned": [
+    "security",
+    "context",
+    "conventions"
+  ],
+  "reviewers_skipped": [
+    "correctness",
+    "maintainability",
+    "docs",
+    "spec",
+    "simplicity",
+    "guards",
+    "workflow-safety"
+  ],
+  "review_mode": "full",
+  "incremental_from_sha": null,
+  "review_depth": "standard",
+  "review_areas": [],
+  "prior_importants": [],
+  "findings": [],
+  "refuted_findings": [],
+  "process_issues": [
+    {
+      "component": "orchestrator",
+      "description": "Reviewer briefs pointed at .claude-pr/settings.json and .claude-pr/skills/..., but the action preserves the PR's copies at .claude-pr/.claude/<path>. Security and context fell back to `gh pr diff 461` (unaffected); conventions could not grep the PR's skills to compare description quoting across skills (no convention governs it, so low impact)."
+    }
+  ],
+  "duplicates_merged": 0,
+  "comments_posted_actual": 0,
+  "is_error": false,
+  "incomplete_reason": null,
+  "cost_usd": 0.7474896999999998,
+  "duration_ms": 97844,
+  "num_turns": 10,
+  "tokens": {
+    "input": 10,
+    "output": 5828,
+    "cache_read": 196958,
+    "cache_creation": 35340,
+    "total": 238136
+  },
+  "model_usage": [
+    {
+      "model": "claude-opus-5-5",
+      "input": 22,
+      "output": 11252,
+      "cache_read": 268202,
+      "cache_creation": 56480,
+      "cost_usd": 0.6671883999999999
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input": 12,
+      "output": 2359,
+      "cache_read": 64173,
+      "cache_creation": 20108,
+      "cost_usd": 0.0803013
+    }
+  ],
+  "permission_denials": []
+}
