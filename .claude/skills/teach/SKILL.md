@@ -1,6 +1,6 @@
 ---
 name: teach
-description: Teach a new operator or contributor to drive pupitre: plan, launch, steer, review, gate, wait on CI, fix, land, audit. Stateful across sessions, in a gitignored workspace, practised on a scratch task.
+description: "Teach a new operator or contributor to drive pupitre: plan, launch, steer, review, gate, wait on CI, fix, land, audit. Stateful across sessions, in a gitignored workspace, practised on a scratch task."
 disable-model-invocation: true
 argument-hint: "What would you like to learn about pupitre?"
 ---

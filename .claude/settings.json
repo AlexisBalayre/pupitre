@@ -5,12 +5,14 @@
     "padding": 0
   },
   "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "1",
+    "CLAUDE_CODE_DISABLE_WORKFLOWS": "1",
+    "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false"
   },
   "permissions": {
     "allow": [
-      "Edit(*)",
-      "Write(*)",
+      "Edit",
+      "Write",
       "Agent(*)",
       "Bash(pnpm typecheck*)",
       "Bash(pnpm test*)",
@@ -50,7 +52,8 @@
       "Read(.env*)",
       "Read(secrets.env*)",
       "Read(secrets.*.env)",
-      "Read(**/credentials*)"
+      "Read(**/credentials*)",
+      "SendFeedback"
     ],
     "ask": [
       "Bash(git checkout *)",
