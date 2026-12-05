@@ -157,5 +157,16 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "claude-code-config": {
+      "source": {
+        "source": "github",
+        "repo": "AlexisBalayre/claude-code-config"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "core@claude-code-config": true
   }
 }
