@@ -189,6 +189,7 @@ Shared project configuration. Contains:
 - **`permissions.allow`** — pre-approved tool patterns (pnpm scripts, worktree scripts, git, `gh`)
 - **`permissions.deny`** — explicitly blocked operations (force push, hard reset, rm -rf)
 - **`hooks`** — wires hook scripts to lifecycle events
+- **`extraKnownMarketplaces`, `enabledPlugins`** — load `core@claude-code-config` from the operator's template repo, pinned to a commit by `ref`; bump it through a PR, never to a branch
 
 **`settings.local.json`** (gitignored) extends this with personal preferences — additional MCP servers, machine-specific permissions, etc. Copy `settings.local.json.example` to `settings.local.json` to start; it is merged on top of `settings.json`, never replacing it.
 
