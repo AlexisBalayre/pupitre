@@ -1,0 +1,171 @@
+{
+  "schema_version": 8,
+  "timestamp": "2026-12-06T00:23:23.819Z",
+  "repository": "AlexisBalayre/pupitre",
+  "run_id": "47587095964",
+  "run_url": "https://github.com/AlexisBalayre/pupitre/actions/runs/47587095964",
+  "actor": "AlexisBalayre",
+  "commit_sha": "f08f3dbe073b8dc0a185dcc8911ba47f1aaf2dc9",
+  "base_ref": "main",
+  "source": "pr",
+  "pr_number": 465,
+  "action": "review",
+  "reviewers_spawned": [
+    "correctness",
+    "conventions",
+    "docs",
+    "simplicity"
+  ],
+  "reviewers_returned": [
+    "correctness",
+    "conventions",
+    "docs",
+    "simplicity"
+  ],
+  "reviewers_skipped": [
+    "security",
+    "context",
+    "maintainability",
+    "spec",
+    "guards",
+    "workflow-safety"
+  ],
+  "review_mode": "full",
+  "incremental_from_sha": null,
+  "review_depth": "standard",
+  "review_areas": [],
+  "prior_importants": [],
+  "findings": [
+    {
+      "file": "scripts/bench-startup.sh",
+      "line": "22",
+      "area": "correctness",
+      "confidence": "high",
+      "tag": "important",
+      "description": "The p95 index int(n*0.95) points at the slowest run for any n <= 20, so the default 20-run 'p95' column (and every p95 in the doc) is really the maximum.",
+      "body": "`samples[min(len(samples) - 1, int(len(samples) * 0.95))]` with the default `RUNS=20` gives `int(19.0) = 19`, which is `samples[19]`, the **largest** of 20 sorted samples. Nearest-rank p95 for n=20 is the 19th value, index 18. The index is one too high for every n (n=100 gives index 95 instead of 94). For n <= 20 it always returns the max, and the `min(...)` clamp hides that.\n\nWhat goes wrong: each p95 in `docs/spikes/ts-pup-baseline.md` is the single worst run. The doc says the machine had a load average of about 30, so one stalled run sets the whole column. The doc's noise claim \"p95 is 1.7x the median for a bare `node -e 0`\" is really max/median. Anyone who sets a p95 target from these numbers is setting it from an outlier. After the fix, the doc's p95 figures need re-running or relabelling as max (the 10-run `session recap` row stays a max under nearest-rank either way).\n\nhttps://github.com/AlexisBalayre/pupitre/blob/f08f3dbe073b8dc0a185dcc8911ba47f1aaf2dc9/scripts/bench-startup.sh#L22-L22",
+      "suggestion": "print(f\"{samples[len(samples) // 2]:8.0f} {samples[(len(samples) * 95 + 99) // 100 - 1]:8.0f}\")"
+    },
+    {
+      "file": "scripts/bench-startup.sh",
+      "line": "19",
+      "area": "correctness",
+      "confidence": "high",
+      "tag": "important",
+      "description": "subprocess.run ignores the child's exit status and stderr goes to DEVNULL, so a pup command that fails (refusal, crash, wrong-Node native module) is timed and printed as if it were the command's real cost.",
+      "body": "`subprocess.run(cmd, stdout=DEVNULL, stderr=DEVNULL)` has no `check=True` and never reads `returncode`. A failing run's time goes into the samples like any other, and its error message is thrown away.\n\nRealistic triggers:\n- `pup debt` / `pup status` / `pup log` with no registered project (or several): `project()` / `fleetProjects()` throw `ProjectResolutionError` (`src/cli/project.utils.ts`), and `fatalExitCode` (`src/cli/index.ts`) exits 1 — the bench records about 1.3 s of refusal as the command's cost.\n- Running on a Node other than `.nvmrc` (AGENTS.md warns the native modules are built for it): `status`, `debt` and `log` fail at `new Database(...)` (`src/core/db.client.ts:280`) after module loading but before any git/tmux/`gh` work, so `pup status` would show ~1.4 s instead of 8.7 s.\n\nIn both cases the script prints plausible numbers and exits 0. A baseline whose purpose is to set targets would record a refusal's latency without noticing.\n\nA full fix needs two parts: fail on a non-zero child (`check=True`, and keep the child's stderr instead of DEVNULL so the cause is visible), **and** let the bash side abort — `set -e` does not fire for a `$(...)` used as a `printf` argument, so assign it first (`row=$(time_command ...)`) before printing.\n\nhttps://github.com/AlexisBalayre/pupitre/blob/f08f3dbe073b8dc0a185dcc8911ba47f1aaf2dc9/scripts/bench-startup.sh#L19-L19",
+      "suggestion": null
+    },
+    {
+      "file": "scripts/bench-startup.sh",
+      "line": "28",
+      "area": "correctness",
+      "confidence": "high",
+      "tag": "nit",
+      "description": "time_command runs inside printf's argument list, where set -e does not apply, so if python3 is missing, RUNS is non-numeric or 0 (IndexError on empty samples), or the check=True fix above fires, the row prints with blank columns and the script still exits 0. Assigning to a variable first (t=$(time_command ...)) would let set -e abort.",
+      "body": null,
+      "suggestion": null
+    },
+    {
+      "file": "docs/spikes/ts-pup-baseline.md",
+      "line": "3",
+      "area": "docs",
+      "confidence": "high",
+      "tag": "nit",
+      "description": "The doc says `bash scripts/bench-startup.sh` reproduces 'the startup rows', but the script only covers the floor, --version, --help, status, debt and log (one RUNS for every row). The `pup session recap` row (10 runs) and the `event-log.sh` row in the same table, and the 'hook calling pup' target taken from them, have no reproduction command.",
+      "body": null,
+      "suggestion": null
+    },
+    {
+      "file": "docs/spikes/ts-pup-baseline.md",
+      "line": "25",
+      "area": "docs",
+      "confidence": "medium",
+      "tag": "nit",
+      "description": "The doc quotes decision 210 (\"each call starts a fresh Node process\"), but there is no `docs/adr/0210*` (ADRs end at 0209) and the phrase appears nowhere in `docs/`, so readers can't check the quote; cite where decision 210 lives or paraphrase without quotation marks.",
+      "body": null,
+      "suggestion": null
+    },
+    {
+      "file": "docs/spikes/ts-pup-baseline.md",
+      "line": "23",
+      "area": "docs",
+      "confidence": "medium",
+      "tag": "nit",
+      "description": "\"the cost is module loading and native `better-sqlite3`, not work\" is presented as a finding but nothing measures it (better-sqlite3 loads its addon lazily in the `Database` constructor, which `--version` never reaches); mark it as an inference or point to evidence, since it shapes what a Rust port is expected to save.",
+      "body": null,
+      "suggestion": null
+    },
+    {
+      "file": "scripts/bench-startup.sh",
+      "line": "6-8",
+      "area": "simplicity",
+      "confidence": "high",
+      "tag": "nit",
+      "description": "The `[runs]` and `[pup-path]` positional parameters have no second caller (the doc only runs the default); hardcoding RUNS=20 and PUP=dist/cli/index.js removes both parameters and the usage line, per AGENTS.md §Altitude.",
+      "body": null,
+      "suggestion": null
+    }
+  ],
+  "refuted_findings": [],
+  "process_issues": [
+    {
+      "component": "orchestrator",
+      "description": "Validator confirmed the docs finding at docs/spikes/ts-pup-baseline.md:3 on the facts but judged it below important ('startup rows' reasonably excludes the labelled hook rows); retagged nit and merged with the correctness reviewer's duplicate. Skipped by gate: security (bench script, no trust boundary), guards (no guard test scans scripts/ or docs/spikes), context, spec (no spec source), workflow-safety, maintainability."
+    },
+    {
+      "component": "conventions",
+      "description": "Bash call to scripts/adr-index.sh was refused under the CI lock, so the reviewer did not open ADR 210 / ADR 95 when checking the doc's decision references (docs reviewer covered ADR 0095 and the missing 0210)."
+    }
+  ],
+  "duplicates_merged": 1,
+  "comments_posted_actual": 2,
+  "is_error": false,
+  "incomplete_reason": null,
+  "cost_usd": 1.3824479250000001,
+  "duration_ms": 209974,
+  "num_turns": 14,
+  "tokens": {
+    "input": 14,
+    "output": 9659,
+    "cache_read": 281665,
+    "cache_creation": 43663,
+    "total": 335001
+  },
+  "model_usage": [
+    {
+      "model": "claude-opus-5-5",
+      "input": 56,
+      "output": 23532,
+      "cache_read": 587065,
+      "cache_creation": 92452,
+      "cost_usd": 1.1815260000000003
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input": 32,
+      "output": 6238,
+      "cache_read": 180891,
+      "cache_creation": 47849,
+      "cost_usd": 0.2001556
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "input": 2,
+      "output": 260,
+      "cache_read": 0,
+      "cache_creation": 5089,
+      "cost_usd": 0.000766325
+    }
+  ],
+  "permission_denials": [
+    {
+      "tool": "Bash",
+      "input": "bash /home/runner/work/pupitre/pupitre/scripts/adr-index.sh | grep -E \"^(| *)(210|95)\\b|210|\\b95\\b\" | head"
+    },
+    {
+      "tool": "Bash",
+      "input": "python3 -c \"\nimport math\nfor n in [1,5,10,19,20,21,40,100]:\n    old=min(n-1,int(n*0.95)); new=(n*95+99)//100-1; nr=math.ceil(0.95*n)-1\n    print(n,old,new,nr)\nprint(20*0.95)\""
+    }
+  ]
+}
