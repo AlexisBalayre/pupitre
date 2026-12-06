@@ -14,8 +14,8 @@
 
     **Decisions**
     - **Big-bang.** One Rust `pup` replaces the TypeScript one at a cutover. The code lives in
-      a new cargo workspace in this repository, and `src/` is deleted at cutover. Until then
-      the operator does not use `pup`: each milestone is a plain Claude Code session in its own
+      a new cargo workspace in this repository, and `src/` is deleted at cutover. Until the
+      checkpoint after milestone 3 (below) the operator does not use `pup`: each milestone is a plain Claude Code session in its own
       worktree, merged by PR. The new name, if any, is decided before the first release (the
       `pupitre` and `pup` collisions are still open).
     - **One static binary, no required daemon.** Compiled hooks and CLI calls open the store
@@ -60,7 +60,7 @@
     `opencode.jsonc` and one plugin from the same profile layers and must refuse a repo that
     ships `.opencode/` plugins `pup` did not compile.
 
-    **Checkpoint and models.** After milestone 3 (store, harness, hooks, gate and land) the
+    **Checkpoint and models.** After milestones 1 to 3 (store, harness, hooks, gate and land) the
     operator switches to the Rust `pup` for their own tasks, before the conductor and the UI
     land; the cutover stays the end state. Design milestones (the `Harness` trait, the store
     schema, the gate) run on Opus 5.5 and mechanical ports on Sonnet 5.5.
