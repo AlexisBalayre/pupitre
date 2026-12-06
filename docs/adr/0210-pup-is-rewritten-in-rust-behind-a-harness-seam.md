@@ -1,7 +1,7 @@
 # 0210. `pup` is rewritten in Rust behind a harness seam (2026-12-06)
 
 - Status: accepted
-- Amends: [0001](0001-sessions-are-interactive-claude-in-tmux-panes.md), [0002](0002-all-session-state-comes-from-hooks-and-transcript.md), [0010](0010-compiled-profile-is-delivered-per-session-via-settings.md), [0019](0019-sessions-do-not-load-repo-local-settings-setting.md)
+- Amends: [0078](0078-off-macos-the-gate-refuses-unless-the-operator.md), [0001](0001-sessions-are-interactive-claude-in-tmux-panes.md), [0002](0002-all-session-state-comes-from-hooks-and-transcript.md), [0010](0010-compiled-profile-is-delivered-per-session-via-settings.md), [0019](0019-sessions-do-not-load-repo-local-settings-setting.md)
 
 210. **`pup` is rewritten in Rust behind a harness seam (2026-12-06).**
     The goal is a faster `pup` that drives more than one coding agent. Speed means CLI startup,
@@ -33,8 +33,9 @@
       a worker on it runs behind the executor seam of decision 207, through a Docker-compatible
       CLI (Docker or Podman, chosen by config). Claude workers keep the host sandbox. The
       conductor stays Claude-only in the first release.
-    - **Platforms.** macOS and Linux, with `sandbox-exec` on macOS and bubblewrap on Linux
-      (decision 78). Windows is out. The release workflow ships both binaries.
+    - **Platforms.** macOS and Linux, with `sandbox-exec` on macOS and bubblewrap on Linux. This
+      amends decision 78, which refuses the gate off macOS unless the operator declares a VM as
+      the sandbox. Windows is out. The release workflow ships both binaries.
     - **Stack.** A synchronous core on threads and subprocesses, `rusqlite` (bundled), `ratatui`,
       `clap` and a small HTTP server. One small async runtime is allowed inside the opencode
       adapter only.
