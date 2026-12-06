@@ -60,6 +60,11 @@
     `opencode.jsonc` and one plugin from the same profile layers and must refuse a repo that
     ships `.opencode/` plugins `pup` did not compile.
 
+    **Checkpoint and models.** After milestone 3 (store, harness, hooks, gate and land) the
+    operator switches to the Rust `pup` for their own tasks, before the conductor and the UI
+    land; the cutover stays the end state. Design milestones (the `Harness` trait, the store
+    schema, the gate) run on Opus 5.5 and mechanical ports on Sonnet 5.5.
+
     **What stays open.** The new name. Whether `tool.hook("execute.before")` can block in
     opencode, its server auth header and its local-model tool calls (the spike's first-run
-    slice). The cost ceiling for API-key sessions. How long the operator goes without `pup`.
+    slice). The cost ceiling for API-key sessions.
